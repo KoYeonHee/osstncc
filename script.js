@@ -96,3 +96,70 @@ document.querySelectorAll('.stn-banner-close').forEach(button=>{
     if(banner) banner.style.setProperty('display','none','important');
   });
 });
+
+
+
+// 207호 85인치 업그레이드 홍보 팝업
+(() => {
+  const popup = document.getElementById('stnPromoPopup');
+  if (!popup) return;
+
+  const hideToday = document.getElementById('stnPromoHideToday');
+  const closeButton = popup.querySelector('.stn-promo-close');
+  const bookingLink = popup.querySelector('.stn-promo-booking');
+  const storageKey = 'stnPromoHiddenDate';
+
+  function todayKey() {
+    const now = new Date();
+    const y = now.getFullYear();
+    const m = String(now.getMonth() + 1).padStart(2, '0');
+    const d = String(now.getDate()).padStart(2, '0');
+    return `${y}-${m}-${d}`;
+  }
+
+  function openPopup() {
+    try {
+      if (localStorage.getItem(storageKey) === todayKey()) return;
+    } catch (error) {
+      // 저장소 사용이 제한된 환경에서도 팝업은 정상 표시합니다.
+    }
+    popup.classList.add('is-open');
+    popup.setAttribute('aria-hidden', 'false');
+    document.body.classList.add('stn-promo-open');
+  }
+
+  function closePopup() {
+    if (hideToday && hideToday.checked) {
+      try {
+        localStorage.setItem(storageKey, todayKey());
+      } catch (error) {
+        // 저장소 사용이 제한되어도 닫기 동작은 유지합니다.
+      }
+    }
+    popup.classList.remove('is-open');
+    popup.setAttribute('aria-hidden', 'true');
+    document.body.classList.remove('stn-promo-open');
+  }
+
+  closeButton?.addEventListener('click', closePopup);
+  popup.querySelectorAll('[data-promo-close]').forEach(el => {
+    el.addEventListener('click', closePopup);
+  });
+  bookingLink?.addEventListener('click', () => {
+    popup.classList.remove('is-open');
+    popup.setAttribute('aria-hidden', 'true');
+    document.body.classList.remove('stn-promo-open');
+  });
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && popup.classList.contains('is-open')) {
+      closePopup();
+    }
+  });
+
+  // 페이지의 기존 콘텐츠가 로드된 뒤 팝업을 표시합니다.
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', openPopup, { once: true });
+  } else {
+    openPopup();
+  }
+})();
